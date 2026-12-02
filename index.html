@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>For You — Special Memory</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- LZ-String for compressing quiz & letter data cleanly into the URL -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,14 +22,11 @@
       font-family: 'Noto Sans Myanmar', 'Plus Jakarta Sans', sans-serif;
       line-height: 1.85;
     }
-    .serif-title {
-      font-family: 'Playfair Display', 'Noto Sans Myanmar', serif;
-    }
     .glass-card {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 20px 40px -15px rgba(225, 29, 72, 0.14);
     }
     @keyframes floatSlow {
@@ -51,18 +47,18 @@
 </head>
 <body class="antialiased selection:bg-rose-200 selection:text-rose-900">
 
-  <!-- Admin Top Bar (Only visible when ?admin=1 is in URL) -->
+  <!-- Admin Top Bar (Visible when ?admin=1 is in URL) -->
   <nav id="adminNavBar" class="hidden sticky top-0 z-50 bg-slate-900 text-white shadow-md">
     <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs font-medium text-rose-300">
         <span>⚙️</span>
-        <span>Creator Mode</span>
+        <span>Admin / Creator Mode</span>
       </div>
       <div class="flex bg-slate-800 p-1 rounded-full border border-slate-700">
-        <button id="btnAdminView" onclick="switchMode('admin')" class="px-3.5 py-1 rounded-full text-xs font-semibold transition-all bg-rose-500 text-white">
+        <button id="btnAdminView" type="button" onclick="switchMode('admin')" class="px-3.5 py-1 rounded-full text-xs font-semibold transition-all bg-rose-500 text-white">
           ပြင်ဆင်ရန် (Edit)
         </button>
-        <button id="btnRecipientView" onclick="switchMode('recipient')" class="px-3.5 py-1 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white">
+        <button id="btnRecipientView" type="button" onclick="switchMode('recipient')" class="px-3.5 py-1 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white">
           အစမ်းကြည့်ရန် (Preview)
         </button>
       </div>
@@ -71,81 +67,66 @@
 
   <!-- ==================== 1. RECIPIENT VIEW ==================== -->
   <main id="recipientContainer" class="max-w-md mx-auto px-4 py-8 min-h-screen flex flex-col justify-center">
-    
-    <!-- Active 72-Hour Timer Badge -->
     <div id="timerBanner" class="mb-4 flex justify-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-rose-200 shadow-sm text-xs font-medium text-rose-700">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-rose-200 shadow-sm text-xs font-medium text-rose-700">
         <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
         <span>ဒီ Link လေးက <strong id="countdownText" class="font-bold">71:59:59</strong> အတွင်းပဲ ကြည့်လို့ရမှာပါ</span>
       </div>
     </div>
 
-    <!-- EXPIRED SCREEN -->
     <section id="expiredScreen" class="hidden glass-card rounded-3xl p-8 text-center fade-in">
       <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl">⏳</div>
       <h1 class="text-xl font-bold text-slate-800 mb-2 burmese-text">ဒီအမှတ်တရ Link လေး သက်တမ်းကုန်သွားပါပြီ</h1>
       <p class="text-sm text-slate-500 burmese-text mb-6">
-        ၇၂ နာရီ ပြည့်သွားပြီဖြစ်လို့ ဒီစာမျက်နှာလေးကို ပိတ်လိုက်ပါပြီ။ ဒါပေမဲ့ မင်းကို ချစ်တဲ့စိတ်ကတော့ ဘယ်တော့မှ သက်တမ်းမကုန်ပါဘူးနော်။
+        ၇၂ နာရီ ပြည့်သွားပြီဖြစ်လို့ ဒီစာမျက်နှာလေးကို ပိတ်လိုက်ပါပြီ။
       </p>
       <div class="inline-block px-4 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium">
         This 72-hour memory link has expired.
       </div>
     </section>
 
-    <!-- STEP 1: WELCOME SCREEN -->
     <section id="welcomeScreen" class="glass-card rounded-3xl p-7 text-center fade-in">
       <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-tr from-rose-500 to-pink-400 flex items-center justify-center text-4xl shadow-lg shadow-rose-200 animate-float">
         💌
       </div>
       <p class="text-xs font-semibold uppercase tracking-widest text-rose-500 mb-1">A Little Note For You</p>
       <h1 id="displayNickname" class="text-2xl font-bold text-slate-800 mb-3 burmese-text">ငယ်လေး အတွက်...</h1>
-      <p id="displayIntro" class="text-sm text-slate-600 burmese-text mb-7">
-        စိတ်ကောက်နေတာလေး ပြေစေချင်လို့ မေးခွန်းလေး နည်းနည်းမေးချင်တယ်။ အကုန်ဖြေပြီးရင် နောက်ဆုံးမှာ လက်ဆောင်လေးတစ်ခု ရှိတယ်နော်။
-      </p>
-      <button onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-semibold text-sm shadow-lg shadow-rose-200 transition-all active:scale-[0.98] burmese-text">
+      <p id="displayIntro" class="text-sm text-slate-600 burmese-text mb-7"></p>
+      <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-semibold text-sm shadow-lg shadow-rose-200 transition-all active:scale-[0.98] burmese-text">
         ဖွင့်ကြည့်မယ် ✨
       </button>
     </section>
 
-    <!-- STEP 2: INTERACTIVE QUIZ SCREEN -->
     <section id="quizScreen" class="hidden glass-card rounded-3xl p-6 fade-in">
       <div class="flex items-center justify-between text-xs font-semibold text-rose-500 mb-2">
-        <span id="questionCounter">Question 1 of 3</span>
-        <span id="progressPercent">33%</span>
+        <span id="questionCounter">Question 1 of 2</span>
+        <span id="progressPercent">50%</span>
       </div>
       <div class="w-full h-1.5 bg-rose-100 rounded-full overflow-hidden mb-6">
-        <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-500" style="width: 33%"></div>
+        <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-500" style="width: 50%"></div>
       </div>
 
-      <h2 id="questionText" class="text-lg font-bold text-slate-800 mb-5 burmese-text">
-        မေးခွန်း...
-      </h2>
-
+      <h2 id="questionText" class="text-lg font-bold text-slate-800 mb-5 burmese-text"></h2>
       <div id="optionsContainer" class="space-y-3 relative min-h-[140px]"></div>
 
       <div id="feedbackBox" class="hidden mt-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-800 burmese-text fade-in">
         <p id="feedbackText" class="font-medium"></p>
-        <button id="nextQuestionBtn" onclick="nextQuestion()" class="mt-3 w-full py-2.5 rounded-xl bg-rose-500 text-white text-xs font-semibold hover:bg-rose-600 transition-all">
+        <button id="nextQuestionBtn" type="button" onclick="nextQuestion()" class="mt-3 w-full py-2.5 rounded-xl bg-rose-500 text-white text-xs font-semibold hover:bg-rose-600 transition-all">
           ဆက်သွားမယ် →
         </button>
       </div>
     </section>
 
-    <!-- STEP 3: SURPRISE REVEAL SCREEN -->
     <section id="revealScreen" class="hidden glass-card rounded-3xl p-6 fade-in">
       <div class="text-center mb-4">
         <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-semibold mb-2">
           💖 For My Favorite Person
         </span>
-        <h2 id="revealHeading" class="text-xl font-bold text-slate-800 burmese-text">
-          ကိုယ် တကယ်တောင်းပန်ပါတယ်နော်
-        </h2>
+        <h2 id="revealHeading" class="text-xl font-bold text-slate-800 burmese-text"></h2>
       </div>
 
-      <!-- Media Container -->
       <div id="mediaWrapper" class="mb-5 rounded-2xl overflow-hidden bg-slate-900 shadow-md"></div>
 
-      <!-- Heartfelt Letter -->
       <div class="p-5 rounded-2xl bg-white/95 border border-rose-100 shadow-inner mb-5">
         <p id="displayLetter" class="text-sm text-slate-700 whitespace-pre-line burmese-text"></p>
         <div class="mt-4 pt-3 border-t border-rose-100 flex items-center justify-between text-xs text-rose-500 font-semibold">
@@ -154,7 +135,7 @@
         </div>
       </div>
 
-      <button onclick="triggerConfetti()" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition-all burmese-text">
+      <button type="button" onclick="triggerConfetti()" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition-all burmese-text">
         စိတ်ကောက်ပြေပြီဆို ဒီမှာနှိပ်ပါ 🥰
       </button>
     </section>
@@ -164,9 +145,9 @@
   <main id="adminContainer" class="hidden max-w-2xl mx-auto px-4 py-8">
     <div class="glass-card rounded-3xl p-6 sm:p-8">
       <div class="mb-6 pb-4 border-b border-rose-100">
-        <h1 class="text-xl font-bold text-slate-800 burmese-text">🛠️ Couple Memory Link ဖန်တီးရန်</h1>
+        <h1 class="text-xl font-bold text-slate-800 burmese-text">🛠️ Couple Memory Link ဖန်တီးရန် (Admin Panel)</h1>
         <p class="text-xs text-slate-500 mt-1 burmese-text">
-          အချက်အလက်တွေ ဖြည့်ပြီး Generate နှိပ်လိုက်ရင် ၇၂ နာရီ သက်တမ်းရှိတဲ့ Link ထွက်လာပါမယ်။ (Database မလိုဘဲ Link ထဲမှာ Data အကုန်ပါသွားမှာပါ)
+          Client အချက်အလက်တွေ ဖြည့်ပြီး Generate နှိပ်ရင် ၇၂ နာရီ သက်တမ်းရှိတဲ့ Link ထွက်လာပါမယ်။
         </p>
       </div>
 
@@ -207,7 +188,6 @@
           <textarea id="inputLetter" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-400 burmese-text"></textarea>
         </div>
 
-        <!-- Media URL -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <label class="block text-xs font-bold text-slate-700 burmese-text">အမှတ်တရ ဓာတ်ပုံ သို့မဟုတ် ဗီဒီယို Link (URL)</label>
           <div class="flex gap-3 text-xs">
@@ -219,21 +199,17 @@
             </label>
           </div>
           <input id="inputMediaUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-rose-400" />
-          <p class="text-[11px] text-slate-500 burmese-text">
-            * မှတ်ချက် - ပုံ/ဗီဒီယိုတွေကို GitHub repo ထဲ တင်ပြီး ရလာတဲ့ raw link ဒါမှမဟုတ် Cloudinary/Imgur link ကို ထည့်ပေးပါ။
-          </p>
         </div>
 
-        <button onclick="generateShareLink()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm shadow-lg shadow-rose-200 transition-all burmese-text">
+        <button type="button" onclick="generateShareLink()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm shadow-lg shadow-rose-200 transition-all burmese-text">
           Save & Generate 72-Hour Link 🔗
         </button>
 
-        <!-- Generated Link Box -->
         <div id="generatedLinkBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-          <p class="text-xs font-bold text-emerald-800 mb-2 burmese-text">✅ ကောင်မလေးဆီ ပို့ရမယ့် Link အဆင်သင့်ဖြစ်ပါပြီ (၇၂ နာရီ အတွင်းသာ အသုံးပြုနိုင်မည်):</p>
+          <p class="text-xs font-bold text-emerald-800 mb-2 burmese-text">✅ Client ဆီ ပို့ရမယ့် ၇၂-နာရီ Link အဆင်သင့်ဖြစ်ပါပြီ:</p>
           <div class="flex gap-2">
             <input id="shareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-200 text-xs text-slate-700 font-mono" />
-            <button onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+            <button type="button" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
               Copy
             </button>
           </div>
@@ -274,7 +250,6 @@
     let currentQIndex = 0;
     let countdownInterval = null;
 
-    // Decode data from URL hash (#d=...) if present
     function loadFromUrl() {
       const hash = window.location.hash;
       if (hash && hash.startsWith("#d=")) {
@@ -292,10 +267,12 @@
 
     function checkAdminAccess() {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("admin") === "1") {
+      const isAdmin = params.get("admin") === "1" || window.location.hash.includes("admin=1");
+      if (isAdmin) {
         document.getElementById("adminNavBar").classList.remove("hidden");
         switchMode("admin");
       } else {
+        document.getElementById("adminNavBar").classList.add("hidden");
         switchMode("recipient");
       }
     }
@@ -396,6 +373,7 @@
 
       qObj.options.forEach((opt) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "w-full text-left px-4 py-3.5 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-sm font-medium text-slate-700 transition-all shadow-sm burmese-text";
         btn.textContent = opt.text;
 
@@ -460,13 +438,12 @@
       });
     }
 
-    // ==================== ADMIN LOGIC ====================
     function populateAdminForm() {
-      document.getElementById("inputNickname").value = appData.nickname;
-      document.getElementById("inputSender").value = appData.sender;
-      document.getElementById("inputIntro").value = appData.intro;
-      document.getElementById("inputHeading").value = appData.heading;
-      document.getElementById("inputLetter").value = appData.letter;
+      document.getElementById("inputNickname").value = appData.nickname || "";
+      document.getElementById("inputSender").value = appData.sender || "";
+      document.getElementById("inputIntro").value = appData.intro || "";
+      document.getElementById("inputHeading").value = appData.heading || "";
+      document.getElementById("inputLetter").value = appData.letter || "";
       document.getElementById("inputMediaUrl").value = appData.mediaUrl || "";
 
       const radios = document.getElementsByName("mediaType");
@@ -484,7 +461,7 @@
         card.innerHTML = `
           <div class="flex justify-between items-center">
             <span class="text-xs font-bold text-rose-600">မေးခွန်း #${idx + 1}</span>
-            ${appData.questions.length > 1 ? `<button onclick="removeQuestion(${idx})" class="text-xs text-slate-400 hover:text-rose-500">ဖျက်မည်</button>` : ''}
+            ${appData.questions.length > 1 ? `<button type="button" onclick="removeQuestion(${idx})" class="text-xs text-slate-400 hover:text-rose-500">ဖျက်မည်</button>` : ''}
           </div>
           <input type="text" value="${qItem.q}" onchange="appData.questions[${idx}].q = this.value" placeholder="မေးခွန်း ရေးပါ..." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs burmese-text" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -534,7 +511,6 @@
       const radios = document.getElementsByName("mediaType");
       radios.forEach(r => { if (r.checked) appData.mediaType = r.value; });
 
-      // Set fresh 72-hour timestamp at the moment of generation
       appData.createdAt = Date.now();
 
       const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(appData));
@@ -550,10 +526,9 @@
       input.select();
       input.setSelectionRange(0, 99999);
       navigator.clipboard.writeText(input.value);
-      alert("72-Hour Link ကို Copy ကူးပြီးပါပြီ! ကောင်မလေးဆီ ပို့လို့ရပါပြီ။");
+      alert("72-Hour Link ကို Copy ကူးပြီးပါပြီ!");
     }
 
-    // Initialize
     loadFromUrl();
     checkAdminAccess();
   </script>
